@@ -18,9 +18,10 @@ public sealed class CalComOpenApiClientUtil : ICalComOpenApiClientUtil
 
     public CalComOpenApiClientUtil(ICalComOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<CalComOpenApiClient>(async token =>
+        _client = new AsyncSingleton<CalComOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (ICalComOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
