@@ -14,6 +14,7 @@ namespace Soenneker.CalCom.OpenApiClientUtil;
 /// <inheritdoc cref="ICalComOpenApiClientUtil" />
 public sealed class CalComOpenApiClientUtil : ICalComOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<CalComOpenApiClient> _client;
 
     public CalComOpenApiClientUtil(ICalComOpenApiHttpClient httpClientUtil)
@@ -23,7 +24,7 @@ public sealed class CalComOpenApiClientUtil : ICalComOpenApiClientUtil
             var clientProvider = (ICalComOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
             return new CalComOpenApiClient(requestAdapter);
         });
